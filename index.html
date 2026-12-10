@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>lily-track — Catatan Harian & Mood Tracker</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #fdf2f8;
+      --surface: #ffffff;
+      --surface-alt: #fce7f3;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #f3e8ff;
+      --primary: #db2777;
+      --primary-hover: #be185d;
+      --accent: #059669;
+      --danger: #e11d48;
+      --radius: 16px;
+      --shadow: 0 10px 25px -5px rgba(131, 24, 67, 0.07), 0 4px 10px -2px rgba(131, 24, 67, 0.04);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+      background: linear-gradient(180deg, #fbcfe8 0%, var(--bg) 260px);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 28px 18px 60px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand p {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    button, .btn-label {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: var(--surface);
+      color: var(--text);
+      border-color: #f5d0fe;
+    }
+
+    .btn-secondary:hover {
+      background: var(--surface-alt);
+    }
+
+    .btn-danger {
+      background: #fff1f2;
+      color: var(--danger);
+      border-color: #fecdd3;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-edit {
+      background: #fce7f3;
+      color: #9d174d;
+      border-color: #fbcfe8;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+
+    .btn-edit:hover {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      margin-top: 6px;
+    }
+
+    .kpi-sub {
+      font-size: 0.82rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.15rem;
+      font-weight: 700;
+    }
+
+    .form-group {
+      margin-bottom: 14px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="search"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-family: inherit;
+      color: var(--text);
+      background: #fff;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.14);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 96px;
+    }
+
+    .mood-picker {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .mood-option {
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 8px 4px;
+      text-align: center;
+      cursor: pointer;
+      background: #fff;
+      transition: all 0.15s ease;
+    }
+
+    .mood-option input {
+      display: none;
+    }
+
+    .mood-option .emoji {
+      font-size: 1.35rem;
+      display: block;
+    }
+
+    .mood-option .label {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .mood-option.active {
+      border-color: var(--primary);
+      background: #fce7f3;
+    }
+
+    .mood-option.active .label {
+      color: #9d174d;
+    }
+
+    .form-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .form-actions button {
+      flex: 1;
+    }
+
+    .charts-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.25fr;
+      gap: 18px;
+    }
+
+    @media (max-width: 720px) {
+      .charts-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .chart-box {
+      position: relative;
+      height: 220px;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: 1.4fr 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 640px) {
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .entry-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .entry-item {
+      border: 1px solid #f3f4f6;
+      border-left-width: 5px;
+      border-radius: 12px;
+      padding: 15px 16px;
+      background: #fff;
+    }
+
+    .entry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .entry-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: var(--surface-alt);
+    }
+
+    .entry-date {
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .entry-title {
+      margin: 8px 0 4px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .entry-body {
+      margin: 0;
+      color: #374151;
+      white-space: pre-line;
+      font-size: 0.93rem;
+    }
+
+    .entry-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 36px 16px;
+      color: var(--muted);
+      border: 1.5px dashed #f9a8d4;
+      border-radius: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      right: 22px;
+      background: #831843;
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>🌷 lily-track</h1>
+        <p>Jurnal Harian &amp; Mood Tracker — Catat cerita harian dengan tenang dan pantau keseimbangan emosimu.</p>
+      </div>
+      <div class="toolbar-actions">
+        <button type="button" class="btn-secondary" id="btnSeedSample">Isi Data Contoh</button>
+        <button type="button" class="btn-secondary" id="btnExportJson">Export JSON</button>
+        <label class="btn-label btn-secondary" for="importJsonInput">Import JSON</label>
+        <input type="file" id="importJsonInput" accept="application/json" style="display: none;" />
+      </div>
+    </header>
+
+    <section class="kpi-grid" aria-label="Ringkasan Statistik">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Catatan</div>
+        <div class="kpi-value" id="kpiTotal">0</div>
+        <div class="kpi-sub">Jurnal tersimpan lokal</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Rata-Rata Mood</div>
+        <div class="kpi-value" id="kpiAvg">-</div>
+        <div class="kpi-sub">Skala 1.0 (Buruk) – 5.0 (Luar Biasa)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Mood Dominan</div>
+        <div class="kpi-value" id="kpiDominant">-</div>
+        <div class="kpi-sub">Paling sering muncul</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Runtutan Hari</div>
+        <div class="kpi-value" id="kpiStreak">0 hari</div>
+        <div class="kpi-sub">Hari unik tercatat</div>
+      </div>
+    </section>
+
+    <div class="main-grid">
+      <aside>
+        <div class="card">
+          <h2 id="formTitle">Tulis Jurnal Baru</h2>
+          <form id="journalForm">
+            <input type="hidden" id="editId" />
+
+            <div class="form-group">
+              <label for="entryDate">Tanggal</label>
+              <input type="date" id="entryDate" required />
+            </div>
+
+            <div class="form-group">
+              <label>Pilih Mood Hari Ini</label>
+              <div class="mood-picker" id="moodPicker"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="entryTitle">Judul Catatan</label>
+              <input type="text" id="entryTitle" maxlength="100" placeholder="Contoh: Merapikan lily-track untuk UAS" required />
+            </div>
+
+            <div class="form-group">
+              <label for="entryContent">Refleksi / Cerita</label>
+              <textarea id="entryContent" placeholder="Ceritakan harimu, hal yang disyukuri, atau perasaan yang ingin dicatat..." required></textarea>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn-primary" id="btnSubmit">Simpan Jurnal</button>
+              <button type="button" class="btn-secondary" id="btnCancelEdit" style="display: none;">Batal</button>
+            </div>
+          </form>
+        </div>
+      </aside>
+
+      <main>
+        <div class="card">
+          <h2>Analitik Mood</h2>
+          <div class="charts-grid">
+            <div class="chart-box">
+              <canvas id="distChart"></canvas>
+            </div>
+            <div class="chart-box">
+              <canvas id="trendChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>Riwayat Jurnal</h2>
+          <div class="filter-bar">
+            <input type="search" id="searchInput" placeholder="Cari judul atau isi catatan..." />
+            <select id="filterMood">
+              <option value="ALL">Semua Mood</option>
+            </select>
+            <select id="filterMonth">
+              <option value="ALL">Semua Bulan</option>
+            </select>
+          </div>
+
+          <div class="entry-list" id="entryList"></div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = "lily_track_entries_v1";
+
+    const MOODS = [
+      { key: "awful", label: "Buruk", emoji: "😫", score: 1, color: "#ef4444" },
+      { key: "sad", label: "Sedih", emoji: "😔", score: 2, color: "#f97316" },
+      { key: "neutral", label: "Biasa", emoji: "😐", score: 3, color: "#eab308" },
+      { key: "good", label: "Baik", emoji: "😊", score: 4, color: "#10b981" },
+      { key: "great", label: "Luar Biasa", emoji: "🤩", score: 5, color: "#db2777" }
+    ];
+
+    const SAMPLE_ENTRIES = [
+      {
+        id: "sample-1",
+        date: offsetDate(-5),
+        mood: "good",
+        title: "Menyiapkan aplikasi lily-track",
+        content: "Mulai menyusun jurnal harian dan mood tracker supaya lebih teratur mencatat aktivitas."
+      },
+      {
+        id: "sample-2",
+        date: offsetDate(-4),
+        mood: "neutral",
+        title: "Mengecek alur filter dan pencarian",
+        content: "Memastikan pencarian kata kunci dan penyaringan berdasarkan bulan berjalan dengan baik."
+      },
+      {
+        id: "sample-3",
+        date: offsetDate(-2),
+        mood: "great",
+        title: "Grafik analitik dan CRUD selesai",
+        content: "Tambah, edit, hapus catatan, dan grafik mood sudah tampil rapi dan responsif."
+      },
+      {
+        id: "sample-4",
+        date: offsetDate(-1),
+        mood: "good",
+        title: "Deploy ke GitHub Pages",
+        content: "Mengunggah index.html ke repository lily-track dan mengaktifkan link website untuk pengumpulan UAS."
+      }
+    ];
+
+    function offsetDate(days) {
+      const d = new Date();
+      d.setDate(d.getDate() + days);
+      return toLocalDateInputValue(d);
+    }
+
+    function toLocalDateInputValue(dateObj) {
+      const year = dateObj.getFullYear();
+      const month = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const day = String(dateObj.getDate()).padStart(2, "0");
+      return `${year}-${month}-${day}`;
+    }
+
+    function getMoodMeta(key) {
+      return MOODS.find((m) => m.key === key) || MOODS[2];
+    }
+
+    function loadEntries() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+
+    function saveEntries(entries) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => toast.classList.remove("show"), 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    const moodPickerEl = document.getElementById("moodPicker");
+    const filterMoodEl = document.getElementById("filterMood");
+    const filterMonthEl = document.getElementById("filterMonth");
+    const entryDateEl = document.getElementById("entryDate");
+
+    entryDateEl.value = toLocalDateInputValue(new Date());
+
+    function renderMoodPicker(selectedKey = "good") {
+      moodPickerEl.innerHTML = MOODS.map((m) => {
+        const active = m.key === selectedKey ? "active" : "";
+        return `
+          <label class="mood-option ${active}" data-mood="${m.key}">
+            <input type="radio" name="mood" value="${m.key}" ${m.key === selectedKey ? "checked" : ""} />
+            <span class="emoji">${m.emoji}</span>
+            <span class="label">${m.label}</span>
+          </label>
+        `;
+      }).join("");
+
+      moodPickerEl.querySelectorAll(".mood-option").forEach((opt) => {
+        opt.addEventListener("click", () => {
+          renderMoodPicker(opt.dataset.mood);
+        });
+      });
+    }
+
+    function getSelectedMoodKey() {
+      const checked = moodPickerEl.querySelector('input[name="mood"]:checked');
+      return checked ? checked.value : "good";
+    }
+
+    function populateMoodFilter() {
+      filterMoodEl.innerHTML =
+        `<option value="ALL">Semua Mood</option>` +
+        MOODS.map((m) => `<option value="${m.key}">${m.emoji} ${m.label}</option>`).join("");
+    }
+
+    function populateMonthFilter(entries) {
+      const prev = filterMonthEl.value;
+      const months = Array.from(
+        new Set(entries.map((e) => (e.date || "").slice(0, 7)).filter(Boolean))
+      ).sort().reverse();
+
+      filterMonthEl.innerHTML =
+        `<option value="ALL">Semua Bulan</option>` +
+        months.map((ym) => `<option value="${ym}">${ym}</option>`).join("");
+
+      if (months.includes(prev)) {
+        filterMonthEl.value = prev;
+      } else {
+        filterMonthEl.value = "ALL";
+      }
+    }
+
+    let distChart = null;
+    let trendChart = null;
+
+    function renderCharts(entries) {
+      const counts = MOODS.map((m) => entries.filter((e) => e.mood === m.key).length);
+
+      const distCtx = document.getElementById("distChart").getContext("2d");
+      if (distChart) distChart.destroy();
+      distChart = new Chart(distCtx, {
+        type: "doughnut",
+        data: {
+          labels: MOODS.map((m) => `${m.emoji} ${m.label}`),
+          datasets: [{
+            data: counts,
+            backgroundColor: MOODS.map((m) => m.color),
+            borderWidth: 2,
+            borderColor: "#ffffff"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
+            title: { display: true, text: "Distribusi Mood", font: { size: 13, weight: "bold" } }
+          }
+        }
+      });
+
+      const sortedAsc = [...entries].sort((a, b) => a.date.localeCompare(b.date)).slice(-10);
+      const trendCtx = document.getElementById("trendChart").getContext("2d");
+      if (trendChart) trendChart.destroy();
+      trendChart = new Chart(trendCtx, {
+        type: "line",
+        data: {
+          labels: sortedAsc.map((e) => e.date.slice(5)),
+          datasets: [{
+            label: "Skor Mood (1–5)",
+            data: sortedAsc.map((e) => getMoodMeta(e.mood).score),
+            borderColor: "#db2777",
+            backgroundColor: "rgba(219, 39, 119, 0.14)",
+            tension: 0.3,
+            fill: true,
+            pointRadius: 4,
+            pointBackgroundColor: "#db2777"
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { min: 1, max: 5, ticks: { stepSize: 1 } }
+          },
+          plugins: {
+            legend: { display: false },
+            title: { display: true, text: "Tren Mood (10 Catatan Terakhir)", font: { size: 13, weight: "bold" } }
+          }
+        }
+      });
+    }
+
+    function renderKPIs(entries) {
+      document.getElementById("kpiTotal").textContent = entries.length;
+
+      if (entries.length === 0) {
+        document.getElementById("kpiAvg").textContent = "-";
+        document.getElementById("kpiDominant").textContent = "-";
+        document.getElementById("kpiStreak").textContent = "0 hari";
+        return;
+      }
+
+      const totalScore = entries.reduce((sum, e) => sum + getMoodMeta(e.mood).score, 0);
+      const avg = (totalScore / entries.length).toFixed(1);
+      document.getElementById("kpiAvg").textContent = `${avg} / 5`;
+
+      const tally = {};
+      entries.forEach((e) => {
+        tally[e.mood] = (tally[e.mood] || 0) + 1;
+      });
+      let topKey = MOODS[0].key;
+      let maxCount = 0;
+      for (const [k, v] of Object.entries(tally)) {
+        if (v > maxCount) {
+          maxCount = v;
+          topKey = k;
+        }
+      }
+      const topMeta = getMoodMeta(topKey);
+      document.getElementById("kpiDominant").textContent = `${topMeta.emoji} ${topMeta.label}`;
+
+      const uniqueDays = new Set(entries.map((e) => e.date).filter(Boolean));
+      document.getElementById("kpiStreak").textContent = `${uniqueDays.size} hari`;
+    }
+
+    function renderEntries(entries) {
+      const query = document.getElementById("searchInput").value.trim().toLowerCase();
+      const moodFilter = filterMoodEl.value;
+      const monthFilter = filterMonthEl.value;
+
+      const filtered = [...entries]
+        .sort((a, b) => b.date.localeCompare(a.date))
+        .filter((item) => {
+          const matchMood = moodFilter === "ALL" || item.mood === moodFilter;
+          const matchMonth = monthFilter === "ALL" || (item.date || "").startsWith(monthFilter);
+          const matchQuery =
+            !query ||
+            item.title.toLowerCase().includes(query) ||
+            item.content.toLowerCase().includes(query);
+          return matchMood && matchMonth && matchQuery;
+        });
+
+      const listEl = document.getElementById("entryList");
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="empty-state">
+            Belum ada catatan yang sesuai dengan filter. Coba tulis jurnal baru di panel kiri!
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((item) => {
+        const meta = getMoodMeta(item.mood);
+        return `
+          <article class="entry-item" style="border-left-color: ${meta.color};">
+            <div class="entry-header">
+              <div class="entry-meta">
+                <span class="badge">${meta.emoji} ${meta.label} (${meta.score}/5)</span>
+                <span class="entry-date">📅 ${escapeHtml(item.date)}</span>
+              </div>
+              <div class="entry-actions">
+                <button type="button" class="btn-edit" onclick="startEdit('${item.id}')">Edit</button>
+                <button type="button" class="btn-danger" onclick="deleteEntry('${item.id}')">Hapus</button>
+              </div>
+            </div>
+            <h3 class="entry-title">${escapeHtml(item.title)}</h3>
+            <p class="entry-body">${escapeHtml(item.content)}</p>
+          </article>
+        `;
+      }).join("");
+    }
+
+    function refreshAll() {
+      const entries = loadEntries();
+      populateMonthFilter(entries);
+      renderKPIs(entries);
+      renderCharts(entries);
+      renderEntries(entries);
+    }
+
+    const formEl = document.getElementById("journalForm");
+    const editIdEl = document.getElementById("editId");
+    const formTitleEl = document.getElementById("formTitle");
+    const btnSubmitEl = document.getElementById("btnSubmit");
+    const btnCancelEditEl = document.getElementById("btnCancelEdit");
+
+    function resetForm() {
+      editIdEl.value = "";
+      formTitleEl.textContent = "Tulis Jurnal Baru";
+      btnSubmitEl.textContent = "Simpan Jurnal";
+      btnCancelEditEl.style.display = "none";
+      entryDateEl.value = toLocalDateInputValue(new Date());
+      document.getElementById("entryTitle").value = "";
+      document.getElementById("entryContent").value = "";
+      renderMoodPicker("good");
+    }
+
+    window.startEdit = function (id) {
+      const entries = loadEntries();
+      const target = entries.find((e) => e.id === id);
+      if (!target) return;
+
+      editIdEl.value = target.id;
+      formTitleEl.textContent = "Edit Jurnal";
+      btnSubmitEl.textContent = "Update Jurnal";
+      btnCancelEditEl.style.display = "inline-flex";
+
+      entryDateEl.value = target.date;
+      document.getElementById("entryTitle").value = target.title;
+      document.getElementById("entryContent").value = target.content;
+      renderMoodPicker(target.mood);
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.deleteEntry = function (id) {
+      const entries = loadEntries().filter((e) => e.id !== id);
+      saveEntries(entries);
+      if (editIdEl.value === id) resetForm();
+      refreshAll();
+      showToast("Catatan dihapus.");
+    };
+
+    btnCancelEditEl.addEventListener("click", resetForm);
+
+    formEl.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const date = entryDateEl.value;
+      const mood = getSelectedMoodKey();
+      const title = document.getElementById("entryTitle").value.trim();
+      const content = document.getElementById("entryContent").value.trim();
+
+      if (!date || !title || !content) return;
+
+      const entries = loadEntries();
+      const existingId = editIdEl.value;
+
+      if (existingId) {
+        const idx = entries.findIndex((item) => item.id === existingId);
+        if (idx !== -1) {
+          entries[idx] = { ...entries[idx], date, mood, title, content };
+          showToast("Jurnal berhasil diperbarui!");
+        }
+      } else {
+        entries.push({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          date,
+          mood,
+          title,
+          content
+        });
+        showToast("Jurnal baru tersimpan!");
+      }
+
+      saveEntries(entries);
+      resetForm();
+      refreshAll();
+    });
+
+    document.getElementById("searchInput").addEventListener("input", () => renderEntries(loadEntries()));
+    filterMoodEl.addEventListener("change", () => renderEntries(loadEntries()));
+    filterMonthEl.addEventListener("change", () => renderEntries(loadEntries()));
+
+    document.getElementById("btnSeedSample").addEventListener("click", () => {
+      const current = loadEntries();
+      const existingIds = new Set(current.map((c) => c.id));
+      const merged = [...current];
+      SAMPLE_ENTRIES.forEach((s) => {
+        if (!existingIds.has(s.id)) merged.push(s);
+      });
+      saveEntries(merged);
+      refreshAll();
+      showToast("Data contoh ditambahkan!");
+    });
+
+    document.getElementById("btnExportJson").addEventListener("click", () => {
+      const dataStr = JSON.stringify(loadEntries(), null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `lily-track-backup-${toLocalDateInputValue(new Date())}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("Backup JSON berhasil diunduh.");
+    });
+
+    document.getElementById("importJsonInput").addEventListener("change", (e) => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const imported = JSON.parse(String(reader.result));
+          if (!Array.isArray(imported)) throw new Error("Format tidak valid");
+          const valid = imported.filter(
+            (x) => x && typeof x.date === "string" && typeof x.title === "string" && typeof x.content === "string"
+          );
+          saveEntries(valid);
+          refreshAll();
+          showToast(`Berhasil mengimpor ${valid.length} catatan.`);
+        } catch {
+          showToast("Gagal impor: pastikan file JSON valid.");
+        }
+        e.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    renderMoodPicker("good");
+    populateMoodFilter();
+    refreshAll();
+  </script>
+</body>
+</html>
