@@ -1,24 +1,54 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="light">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>lily-track — Catatan Harian & Mood Tracker</title>
+  <title>lily-track — Daily Journal & Mood Analytics</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg: #fdf2f8;
-      --surface: #ffffff;
-      --surface-alt: #fce7f3;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --border: #f3e8ff;
+      --bg-base: #fdf8fa;
+      --bg-gradient: radial-gradient(circle at 12% 0%, #fce7f3 0%, transparent 42%),
+                     radial-gradient(circle at 90% 8%, #fae8ff 0%, transparent 38%),
+                     #fdf8fa;
+      --surface: rgba(255, 255, 255, 0.92);
+      --surface-solid: #ffffff;
+      --surface-subtle: #fdf2f8;
+      --surface-hover: #fce7f3;
+      --text-main: #1e1b24;
+      --text-muted: #6b6675;
+      --border: rgba(236, 72, 153, 0.14);
+      --border-strong: rgba(219, 39, 119, 0.28);
       --primary: #db2777;
-      --primary-hover: #be185d;
-      --accent: #059669;
+      --primary-grad: linear-gradient(135deg, #ec4899 0%, #be185d 100%);
+      --primary-shadow: 0 10px 20px -6px rgba(219, 39, 119, 0.42);
+      --card-shadow: 0 12px 32px -8px rgba(131, 24, 67, 0.07), 0 2px 6px -1px rgba(131, 24, 67, 0.03);
       --danger: #e11d48;
-      --radius: 16px;
-      --shadow: 0 10px 25px -5px rgba(131, 24, 67, 0.07), 0 4px 10px -2px rgba(131, 24, 67, 0.04);
+      --radius-lg: 20px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    [data-theme="dark"] {
+      --bg-base: #131118;
+      --bg-gradient: radial-gradient(circle at 15% 0%, rgba(190, 24, 93, 0.22) 0%, transparent 45%),
+                     radial-gradient(circle at 88% 10%, rgba(126, 34, 206, 0.18) 0%, transparent 40%),
+                     #131118;
+      --surface: rgba(30, 26, 38, 0.9);
+      --surface-solid: #1e1a26;
+      --surface-subtle: #282233;
+      --surface-hover: #33293f;
+      --text-main: #f8f5fc;
+      --text-muted: #a69eb5;
+      --border: rgba(244, 114, 182, 0.16);
+      --border-strong: rgba(244, 114, 182, 0.35);
+      --primary: #f472b6;
+      --primary-grad: linear-gradient(135deg, #f472b6 0%, #db2777 100%);
+      --primary-shadow: 0 10px 22px -6px rgba(244, 114, 182, 0.32);
+      --card-shadow: 0 14px 34px -8px rgba(0, 0, 0, 0.45);
     }
 
     * {
@@ -27,183 +57,300 @@
 
     body {
       margin: 0;
-      font-family: "Inter", "Segoe UI", Roboto, Arial, sans-serif;
-      background: linear-gradient(180deg, #fbcfe8 0%, var(--bg) 260px);
-      color: var(--text);
+      font-family: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg-gradient);
+      background-color: var(--bg-base);
+      color: var(--text-main);
       line-height: 1.55;
       min-height: 100vh;
+      transition: background 0.25s ease, color 0.25s ease;
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1220px;
       margin: 0 auto;
-      padding: 28px 18px 60px;
+      padding: 26px 22px 64px;
     }
 
-    header {
+    /* Top Bar */
+    .topbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
       align-items: center;
       gap: 16px;
-      margin-bottom: 24px;
+      margin-bottom: 26px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
     }
 
-    .brand h1 {
-      margin: 0;
-      font-size: 1.75rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
+    .brand-wrap {
       display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .brand-logo {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: var(--primary-grad);
+      display: grid;
+      place-items: center;
+      font-size: 1.55rem;
+      box-shadow: var(--primary-shadow);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, #9d174d 0%, #db2777 60%, #a21caf 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    [data-theme="dark"] .brand-text h1 {
+      background: linear-gradient(135deg, #fbcfe8 0%, #f472b6 60%, #e879f9 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-text p {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: 10px;
     }
 
-    .brand p {
-      margin: 4px 0 0;
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .toolbar-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
+    .date-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      font-size: 0.83rem;
+      font-weight: 600;
+      color: var(--text-muted);
     }
 
     button, .btn-label {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
-      padding: 10px 16px;
-      border-radius: 10px;
+      gap: 7px;
+      padding: 9px 15px;
+      border-radius: var(--radius-md);
       border: 1px solid transparent;
-      font-size: 0.9rem;
+      font-family: inherit;
+      font-size: 0.85rem;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.18s ease;
       text-decoration: none;
     }
 
     .btn-primary {
+      background: var(--primary-grad);
+      color: #ffffff;
+      box-shadow: var(--primary-shadow);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      filter: brightness(1.05);
+    }
+
+    .btn-glass {
+      background: var(--surface-solid);
+      color: var(--text-main);
+      border-color: var(--border);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+    }
+
+    .btn-glass:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-icon {
+      padding: 9px 11px;
+      border-radius: var(--radius-md);
+    }
+
+    .btn-sm-edit {
+      background: var(--surface-subtle);
+      color: var(--primary);
+      border-color: var(--border);
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-sm-edit:hover {
       background: var(--primary);
       color: #fff;
     }
 
-    .btn-primary:hover {
-      background: var(--primary-hover);
-    }
-
-    .btn-secondary {
-      background: var(--surface);
-      color: var(--text);
-      border-color: #f5d0fe;
-    }
-
-    .btn-secondary:hover {
-      background: var(--surface-alt);
-    }
-
-    .btn-danger {
-      background: #fff1f2;
+    .btn-sm-del {
+      background: rgba(225, 29, 72, 0.08);
       color: var(--danger);
-      border-color: #fecdd3;
-      padding: 7px 12px;
-      font-size: 0.82rem;
+      border-color: rgba(225, 29, 72, 0.18);
+      padding: 6px 11px;
+      font-size: 0.8rem;
+      border-radius: var(--radius-sm);
     }
 
-    .btn-danger:hover {
+    .btn-sm-del:hover {
       background: var(--danger);
       color: #fff;
     }
 
-    .btn-edit {
-      background: #fce7f3;
-      color: #9d174d;
-      border-color: #fbcfe8;
-      padding: 7px 12px;
-      font-size: 0.82rem;
-    }
-
-    .btn-edit:hover {
-      background: var(--primary);
-      color: #fff;
-    }
-
+    /* KPI Cards */
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 14px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
       margin-bottom: 24px;
     }
 
-    .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 18px;
-      box-shadow: var(--shadow);
+    @media (max-width: 960px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
-    .kpi-label {
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--muted);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .kpi-value {
-      font-size: 1.65rem;
-      font-weight: 800;
-      margin-top: 6px;
-    }
-
-    .kpi-sub {
-      font-size: 0.82rem;
-      color: var(--muted);
-      margin-top: 4px;
-    }
-
-    .main-grid {
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 22px;
-      align-items: start;
-    }
-
-    @media (max-width: 900px) {
-      .main-grid {
+    @media (max-width: 520px) {
+      .kpi-grid {
         grid-template-columns: 1fr;
       }
     }
 
-    .card {
+    .kpi-card {
+      position: relative;
+      overflow: hidden;
       background: var(--surface);
+      backdrop-filter: blur(12px);
       border: 1px solid var(--border);
-      border-radius: var(--radius);
+      border-radius: var(--radius-lg);
       padding: 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
+      box-shadow: var(--card-shadow);
+      transition: transform 0.2s ease;
     }
 
-    .card h2 {
-      margin: 0 0 14px;
-      font-size: 1.15rem;
+    .kpi-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .kpi-card::after {
+      content: "🌷";
+      position: absolute;
+      right: -6px;
+      bottom: -10px;
+      font-size: 3.4rem;
+      opacity: 0.08;
+      pointer-events: none;
+    }
+
+    .kpi-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .kpi-label {
+      font-size: 0.76rem;
       font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-muted);
     }
 
+    .kpi-badge-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--surface-subtle);
+      display: grid;
+      place-items: center;
+      font-size: 1rem;
+    }
+
+    .kpi-value {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-top: 8px;
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Main Layout */
+    .workspace {
+      display: grid;
+      grid-template-columns: 390px 1fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      box-shadow: var(--card-shadow);
+      margin-bottom: 22px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .panel-title {
+      margin: 0;
+      font-size: 1.1rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    /* Form Controls */
     .form-group {
-      margin-bottom: 14px;
+      margin-bottom: 15px;
     }
 
-    label {
+    label.field-label {
       display: block;
-      font-size: 0.88rem;
-      font-weight: 600;
+      font-size: 0.83rem;
+      font-weight: 700;
       margin-bottom: 6px;
-      color: var(--text);
+      color: var(--text-main);
     }
 
     input[type="text"],
@@ -212,193 +359,264 @@
     select,
     textarea {
       width: 100%;
-      padding: 10px 12px;
-      border: 1px solid #e5e7eb;
-      border-radius: 10px;
-      font-size: 0.92rem;
+      padding: 10px 13px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-strong);
+      background: var(--surface-solid);
+      color: var(--text-main);
       font-family: inherit;
-      color: var(--text);
-      background: #fff;
+      font-size: 0.9rem;
+      transition: all 0.15s ease;
     }
 
     input:focus, select:focus, textarea:focus {
       outline: none;
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(219, 39, 119, 0.14);
+      box-shadow: 0 0 0 3.5px rgba(219, 39, 119, 0.14);
     }
 
     textarea {
       resize: vertical;
-      min-height: 96px;
+      min-height: 105px;
     }
 
-    .mood-picker {
+    /* Mood Selector */
+    .mood-grid {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
-      gap: 6px;
+      gap: 7px;
     }
 
-    .mood-option {
-      border: 1.5px solid #e5e7eb;
-      border-radius: 10px;
-      padding: 8px 4px;
+    .mood-pill {
+      border: 1.5px solid var(--border);
+      background: var(--surface-solid);
+      border-radius: 13px;
+      padding: 9px 4px;
       text-align: center;
       cursor: pointer;
-      background: #fff;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
+      user-select: none;
     }
 
-    .mood-option input {
+    .mood-pill:hover {
+      border-color: var(--primary);
+      transform: translateY(-1px);
+    }
+
+    .mood-pill input {
       display: none;
     }
 
-    .mood-option .emoji {
-      font-size: 1.35rem;
+    .mood-pill .m-emoji {
+      font-size: 1.45rem;
       display: block;
+      margin-bottom: 2px;
     }
 
-    .mood-option .label {
-      font-size: 0.72rem;
-      font-weight: 600;
-      color: var(--muted);
+    .mood-pill .m-name {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--text-muted);
     }
 
-    .mood-option.active {
+    .mood-pill.active {
       border-color: var(--primary);
-      background: #fce7f3;
+      background: var(--surface-subtle);
+      box-shadow: 0 4px 12px rgba(219, 39, 119, 0.15);
     }
 
-    .mood-option.active .label {
-      color: #9d174d;
+    .mood-pill.active .m-name {
+      color: var(--primary);
     }
 
-    .form-actions {
+    /* Activity Tags */
+    .tag-chips {
       display: flex;
-      gap: 8px;
-      margin-top: 8px;
+      flex-wrap: wrap;
+      gap: 6px;
     }
 
-    .form-actions button {
+    .tag-chip {
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface-solid);
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tag-chip.selected {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .form-buttons {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .form-buttons button {
       flex: 1;
+      padding: 11px 16px;
     }
 
-    .charts-grid {
+    /* Charts */
+    .charts-wrap {
       display: grid;
-      grid-template-columns: 1fr 1.25fr;
+      grid-template-columns: 1fr 1.35fr;
       gap: 18px;
     }
 
     @media (max-width: 720px) {
-      .charts-grid {
+      .charts-wrap {
         grid-template-columns: 1fr;
       }
     }
 
-    .chart-box {
-      position: relative;
-      height: 220px;
+    .chart-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px 16px;
     }
 
-    .filter-bar {
+    .chart-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin: 0 0 10px;
+    }
+
+    .chart-canvas-box {
+      position: relative;
+      height: 215px;
+    }
+
+    /* Filter Bar */
+    .filter-row {
       display: grid;
-      grid-template-columns: 1.4fr 1fr 1fr;
+      grid-template-columns: 1.5fr 1fr 1fr;
       gap: 10px;
       margin-bottom: 16px;
     }
 
     @media (max-width: 640px) {
-      .filter-bar {
+      .filter-row {
         grid-template-columns: 1fr;
       }
     }
 
-    .entry-list {
+    /* Journal Timeline Cards */
+    .entries-stack {
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 13px;
     }
 
-    .entry-item {
-      border: 1px solid #f3f4f6;
+    .journal-card {
+      background: var(--surface-solid);
+      border: 1px solid var(--border);
       border-left-width: 5px;
-      border-radius: 12px;
-      padding: 15px 16px;
-      background: #fff;
+      border-radius: 15px;
+      padding: 16px 18px;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
     }
 
-    .entry-header {
+    .journal-card:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px -6px rgba(131, 24, 67, 0.1);
+    }
+
+    .j-top {
       display: flex;
       justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
+      align-items: center;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
-    .entry-meta {
+    .j-badges {
       display: flex;
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
     }
 
-    .badge {
+    .mood-tag {
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 4px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 700;
-      background: var(--surface-alt);
+      background: var(--surface-subtle);
+      color: var(--text-main);
     }
 
-    .entry-date {
-      font-size: 0.82rem;
-      color: var(--muted);
+    .act-tag {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
     }
 
-    .entry-title {
-      margin: 8px 0 4px;
-      font-size: 1.05rem;
-      font-weight: 700;
+    .j-date {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
     }
 
-    .entry-body {
+    .j-title {
+      margin: 9px 0 5px;
+      font-size: 1.04rem;
+      font-weight: 800;
+    }
+
+    .j-body {
       margin: 0;
-      color: #374151;
+      font-size: 0.91rem;
+      color: var(--text-muted);
       white-space: pre-line;
-      font-size: 0.93rem;
     }
 
-    .entry-actions {
+    .j-actions {
       display: flex;
       gap: 6px;
     }
 
-    .empty-state {
+    .empty-box {
       text-align: center;
-      padding: 36px 16px;
-      color: var(--muted);
-      border: 1.5px dashed #f9a8d4;
-      border-radius: 12px;
+      padding: 40px 20px;
+      border: 1.5px dashed var(--border-strong);
+      border-radius: 16px;
+      color: var(--text-muted);
+      font-size: 0.92rem;
     }
 
     .toast {
       position: fixed;
-      bottom: 22px;
-      right: 22px;
-      background: #831843;
+      bottom: 24px;
+      right: 24px;
+      background: #1e1b24;
       color: #fff;
       padding: 12px 18px;
-      border-radius: 10px;
-      font-size: 0.88rem;
+      border-radius: 12px;
+      font-size: 0.86rem;
       font-weight: 600;
-      box-shadow: 0 12px 24px rgba(0, 0, 0, 0.2);
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.22);
       opacity: 0;
-      transform: translateY(10px);
+      transform: translateY(12px);
       transition: all 0.2s ease;
       pointer-events: none;
-      z-index: 50;
+      z-index: 99;
     }
 
     .toast.show {
@@ -409,103 +627,143 @@
 </head>
 <body>
   <div class="container">
-    <header>
-      <div class="brand">
-        <h1>🌷 lily-track</h1>
-        <p>Jurnal Harian &amp; Mood Tracker — Catat cerita harian dengan tenang dan pantau keseimbangan emosimu.</p>
+    <header class="topbar">
+      <div class="brand-wrap">
+        <div class="brand-logo" aria-hidden="true">🌷</div>
+        <div class="brand-text">
+          <h1>lily-track — Daily Journal &amp; Mood Tracker</h1>
+          <p>Daily Journal &amp; Mood Analytics — Catat cerita harian dengan tenang, pantau keseimbangan emosimu.</p>
+        </div>
       </div>
-      <div class="toolbar-actions">
-        <button type="button" class="btn-secondary" id="btnSeedSample">Isi Data Contoh</button>
-        <button type="button" class="btn-secondary" id="btnExportJson">Export JSON</button>
-        <label class="btn-label btn-secondary" for="importJsonInput">Import JSON</label>
-        <input type="file" id="importJsonInput" accept="application/json" style="display: none;" />
+
+      <div class="header-controls">
+        <span class="date-pill" id="todayBadge">📅 Hari Ini</span>
+        <button type="button" class="btn-glass" id="btnSeed">✨ Isi Data Contoh</button>
+        <button type="button" class="btn-glass" id="btnExport">⬇️ Export JSON</button>
+        <label class="btn-label btn-glass" for="importFile">⬆️ Import Backup</label>
+        <input type="file" id="importFile" accept="application/json" style="display: none;" />
+        <button type="button" class="btn-glass btn-icon" id="btnTheme" title="Ganti Mode Terang/Gelap" aria-label="Ganti Tema">🌙</button>
       </div>
     </header>
 
     <section class="kpi-grid" aria-label="Ringkasan Statistik">
       <div class="kpi-card">
-        <div class="kpi-label">Total Catatan</div>
+        <div class="kpi-top">
+          <span class="kpi-label">Total Catatan</span>
+          <span class="kpi-badge-icon">📖</span>
+        </div>
         <div class="kpi-value" id="kpiTotal">0</div>
         <div class="kpi-sub">Jurnal tersimpan lokal</div>
       </div>
+
       <div class="kpi-card">
-        <div class="kpi-label">Rata-Rata Mood</div>
+        <div class="kpi-top">
+          <span class="kpi-label">Rata-Rata Mood</span>
+          <span class="kpi-badge-icon">⭐</span>
+        </div>
         <div class="kpi-value" id="kpiAvg">-</div>
-        <div class="kpi-sub">Skala 1.0 (Buruk) – 5.0 (Luar Biasa)</div>
+        <div class="kpi-sub">Skala 1.0 – 5.0</div>
       </div>
+
       <div class="kpi-card">
-        <div class="kpi-label">Mood Dominan</div>
-        <div class="kpi-value" id="kpiDominant">-</div>
-        <div class="kpi-sub">Paling sering muncul</div>
+        <div class="kpi-top">
+          <span class="kpi-label">Mood Dominan</span>
+          <span class="kpi-badge-icon">💖</span>
+        </div>
+        <div class="kpi-value" id="kpiDom">-</div>
+        <div class="kpi-sub" id="kpiDomSub">Belum ada data</div>
       </div>
+
       <div class="kpi-card">
-        <div class="kpi-label">Runtutan Hari</div>
-        <div class="kpi-value" id="kpiStreak">0 hari</div>
+        <div class="kpi-top">
+          <span class="kpi-label">Konsistensi Hari</span>
+          <span class="kpi-badge-icon">🔥</span>
+        </div>
+        <div class="kpi-value" id="kpiStreak">0 Hari</div>
         <div class="kpi-sub">Hari unik tercatat</div>
       </div>
     </section>
 
-    <div class="main-grid">
+    <div class="workspace">
       <aside>
-        <div class="card">
-          <h2 id="formTitle">Tulis Jurnal Baru</h2>
-          <form id="journalForm">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title" id="formHeading">Tulis Jurnal Baru</h2>
+          </div>
+
+          <form id="entryForm">
             <input type="hidden" id="editId" />
 
             <div class="form-group">
-              <label for="entryDate">Tanggal</label>
+              <label class="field-label" for="entryDate">Tanggal</label>
               <input type="date" id="entryDate" required />
             </div>
 
             <div class="form-group">
-              <label>Pilih Mood Hari Ini</label>
-              <div class="mood-picker" id="moodPicker"></div>
+              <label class="field-label">Bagaimana perasaanmu hari ini?</label>
+              <div class="mood-grid" id="moodGrid"></div>
             </div>
 
             <div class="form-group">
-              <label for="entryTitle">Judul Catatan</label>
-              <input type="text" id="entryTitle" maxlength="100" placeholder="Contoh: Merapikan lily-track untuk UAS" required />
+              <label class="field-label">Kategori / Aktivitas</label>
+              <div class="tag-chips" id="tagChips"></div>
             </div>
 
             <div class="form-group">
-              <label for="entryContent">Refleksi / Cerita</label>
-              <textarea id="entryContent" placeholder="Ceritakan harimu, hal yang disyukuri, atau perasaan yang ingin dicatat..." required></textarea>
+              <label class="field-label" for="entryTitle">Judul Catatan</label>
+              <input type="text" id="entryTitle" maxlength="100" placeholder="Contoh: Proyek UAS lily-track selesai!" required />
             </div>
 
-            <div class="form-actions">
-              <button type="submit" class="btn-primary" id="btnSubmit">Simpan Jurnal</button>
-              <button type="button" class="btn-secondary" id="btnCancelEdit" style="display: none;">Batal</button>
+            <div class="form-group">
+              <label class="field-label" for="entryBody">Refleksi &amp; Cerita</label>
+              <textarea id="entryBody" placeholder="Tuliskan cerita hari ini, hal yang disyukuri, atau pelajaran berharga..." required></textarea>
+            </div>
+
+            <div class="form-buttons">
+              <button type="submit" class="btn-primary" id="btnSave">🌷 Simpan Refleksi</button>
+              <button type="button" class="btn-glass" id="btnCancel" style="display: none;">Batal</button>
             </div>
           </form>
         </div>
       </aside>
 
       <main>
-        <div class="card">
-          <h2>Analitik Mood</h2>
-          <div class="charts-grid">
-            <div class="chart-box">
-              <canvas id="distChart"></canvas>
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Analitik Mood</h2>
+          </div>
+          <div class="charts-wrap">
+            <div class="chart-card">
+              <h3 class="chart-title">Distribusi Mood</h3>
+              <div class="chart-canvas-box">
+                <canvas id="distChart"></canvas>
+              </div>
             </div>
-            <div class="chart-box">
-              <canvas id="trendChart"></canvas>
+            <div class="chart-card">
+              <h3 class="chart-title">Tren Mood (10 Catatan Terakhir)</h3>
+              <div class="chart-canvas-box">
+                <canvas id="trendChart"></canvas>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="card">
-          <h2>Riwayat Jurnal</h2>
-          <div class="filter-bar">
-            <input type="search" id="searchInput" placeholder="Cari judul atau isi catatan..." />
-            <select id="filterMood">
+        <div class="panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Riwayat Jurnal</h2>
+          </div>
+
+          <div class="filter-row">
+            <input type="search" id="searchBox" placeholder="🔍 Cari judul, isi, atau tag..." />
+            <select id="moodFilter">
               <option value="ALL">Semua Mood</option>
             </select>
-            <select id="filterMonth">
+            <select id="monthFilter">
               <option value="ALL">Semua Bulan</option>
             </select>
           </div>
 
-          <div class="entry-list" id="entryList"></div>
+          <div class="entries-stack" id="entriesList"></div>
         </div>
       </main>
     </div>
@@ -514,87 +772,101 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const STORAGE_KEY = "lily_track_entries_v1";
+    const STORAGE_KEY = "lily_track_pro_v1";
+    const THEME_KEY = "lily_track_theme";
 
     const MOODS = [
-      { key: "awful", label: "Buruk", emoji: "😫", score: 1, color: "#ef4444" },
-      { key: "sad", label: "Sedih", emoji: "😔", score: 2, color: "#f97316" },
-      { key: "neutral", label: "Biasa", emoji: "😐", score: 3, color: "#eab308" },
+      { key: "awful", label: "Buruk", emoji: "😫", score: 1, color: "#f43f5e" },
+      { key: "sad", label: "Sedih", emoji: "😔", score: 2, color: "#fb923c" },
+      { key: "neutral", label: "Biasa", emoji: "😐", score: 3, color: "#facc15" },
       { key: "good", label: "Baik", emoji: "😊", score: 4, color: "#10b981" },
       { key: "great", label: "Luar Biasa", emoji: "🤩", score: 5, color: "#db2777" }
     ];
 
-    const SAMPLE_ENTRIES = [
+    const TAGS = ["Kuliah", "Produktif", "Istirahat", "Keluarga", "Self-Care", "Hobi"];
+
+    const SAMPLE_DATA = [
       {
-        id: "sample-1",
+        id: "s-1",
         date: offsetDate(-5),
-        mood: "good",
-        title: "Menyiapkan aplikasi lily-track",
-        content: "Mulai menyusun jurnal harian dan mood tracker supaya lebih teratur mencatat aktivitas."
-      },
-      {
-        id: "sample-2",
-        date: offsetDate(-4),
         mood: "neutral",
-        title: "Mengecek alur filter dan pencarian",
-        content: "Memastikan pencarian kata kunci dan penyaringan berdasarkan bulan berjalan dengan baik."
+        tag: "Kuliah",
+        title: "Merancang konsep & UI lily-track",
+        content: "Menyusun ide aplikasi jurnal harian dengan nuansa bunga lily yang lembut dan mudah dipakai."
       },
       {
-        id: "sample-3",
-        date: offsetDate(-2),
-        mood: "great",
-        title: "Grafik analitik dan CRUD selesai",
-        content: "Tambah, edit, hapus catatan, dan grafik mood sudah tampil rapi dan responsif."
+        id: "s-2",
+        date: offsetDate(-3),
+        mood: "good",
+        tag: "Produktif",
+        title: "Merapikan alur data & statistik",
+        content: "Menguji penyimpanan lokal, filter pencarian, dan grafik analitik agar berjalan lancar di desktop maupun HP."
       },
       {
-        id: "sample-4",
+        id: "s-3",
         date: offsetDate(-1),
         mood: "good",
-        title: "Deploy ke GitHub Pages",
-        content: "Mengunggah index.html ke repository lily-track dan mengaktifkan link website untuk pengumpulan UAS."
+        tag: "Self-Care",
+        title: "Istirahat sejenak setelah coding",
+        content: "Menikmati sore yang tenang sambil mengecek ulang fitur backup JSON sebelum dikumpulkan."
+      },
+      {
+        id: "s-4",
+        date: offsetDate(0),
+        mood: "great",
+        tag: "Kuliah",
+        title: "Aplikasi web lily-track siap digunakan!",
+        content: "Semua fitur CRUD, grafik interaktif, mode gelap/terang, dan hosting GitHub Pages sudah aktif dan siap dipresentasikan."
       }
     ];
 
     function offsetDate(days) {
       const d = new Date();
       d.setDate(d.getDate() + days);
-      return toLocalDateInputValue(d);
+      return formatDateInput(d);
     }
 
-    function toLocalDateInputValue(dateObj) {
-      const year = dateObj.getFullYear();
-      const month = String(dateObj.getMonth() + 1).padStart(2, "0");
-      const day = String(dateObj.getDate()).padStart(2, "0");
-      return `${year}-${month}-${day}`;
+    function formatDateInput(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
     }
 
-    function getMoodMeta(key) {
-      return MOODS.find((m) => m.key === key) || MOODS[2];
+    function formatPrettyDate(isoDate) {
+      if (!isoDate) return "";
+      const [y, m, d] = isoDate.split("-").map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString("id-ID", { day: "numeric", month: "short", year: "numeric" });
     }
 
-    function loadEntries() {
+    function getMood(key) {
+      return MOODS.find((m) => m.key === key) || MOODS[3];
+    }
+
+    function loadData() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        return Array.isArray(parsed) ? parsed : [];
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
       } catch {
         return [];
       }
     }
 
-    function saveEntries(entries) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(entries));
+    function saveData(list) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
     }
 
-    function showToast(message) {
-      const toast = document.getElementById("toast");
-      toast.textContent = message;
-      toast.classList.add("show");
-      clearTimeout(showToast._timer);
-      showToast._timer = setTimeout(() => toast.classList.remove("show"), 2400);
+    function notify(text) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(notify._t);
+      notify._t = setTimeout(() => el.classList.remove("show"), 2400);
     }
 
-    function escapeHtml(str) {
+    function esc(str) {
       return String(str)
         .replaceAll("&", "&amp;")
         .replaceAll("<", "&lt;")
@@ -603,66 +875,109 @@
         .replaceAll("'", "&#039;");
     }
 
-    const moodPickerEl = document.getElementById("moodPicker");
-    const filterMoodEl = document.getElementById("filterMood");
-    const filterMonthEl = document.getElementById("filterMonth");
-    const entryDateEl = document.getElementById("entryDate");
+    // Theme handling
+    function applyTheme(theme) {
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(THEME_KEY, theme);
+      document.getElementById("btnTheme").textContent = theme === "dark" ? "☀️" : "🌙";
+      renderCharts(loadData());
+    }
 
-    entryDateEl.value = toLocalDateInputValue(new Date());
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      const curr = document.documentElement.getAttribute("data-theme") || "light";
+      applyTheme(curr === "light" ? "dark" : "light");
+    });
 
-    function renderMoodPicker(selectedKey = "good") {
-      moodPickerEl.innerHTML = MOODS.map((m) => {
-        const active = m.key === selectedKey ? "active" : "";
-        return `
-          <label class="mood-option ${active}" data-mood="${m.key}">
-            <input type="radio" name="mood" value="${m.key}" ${m.key === selectedKey ? "checked" : ""} />
-            <span class="emoji">${m.emoji}</span>
-            <span class="label">${m.label}</span>
-          </label>
-        `;
-      }).join("");
+    // Today badge
+    document.getElementById("todayBadge").textContent =
+      "📅 " + new Date().toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
 
-      moodPickerEl.querySelectorAll(".mood-option").forEach((opt) => {
-        opt.addEventListener("click", () => {
-          renderMoodPicker(opt.dataset.mood);
+    // Form State
+    let selectedMood = "good";
+    let selectedTag = "Kuliah";
+
+    function renderMoodGrid() {
+      const grid = document.getElementById("moodGrid");
+      grid.innerHTML = MOODS.map((m) => `
+        <div class="mood-pill ${m.key === selectedMood ? "active" : ""}" data-key="${m.key}">
+          <span class="m-emoji">${m.emoji}</span>
+          <span class="m-name">${m.label}</span>
+        </div>
+      `).join("");
+
+      grid.querySelectorAll(".mood-pill").forEach((el) => {
+        el.addEventListener("click", () => {
+          selectedMood = el.dataset.key;
+          renderMoodGrid();
         });
       });
     }
 
-    function getSelectedMoodKey() {
-      const checked = moodPickerEl.querySelector('input[name="mood"]:checked');
-      return checked ? checked.value : "good";
+    function renderTagChips() {
+      const wrap = document.getElementById("tagChips");
+      wrap.innerHTML = TAGS.map((t) => `
+        <button type="button" class="tag-chip ${t === selectedTag ? "selected" : ""}" data-tag="${t}">
+          #${t}
+        </button>
+      `).join("");
+
+      wrap.querySelectorAll(".tag-chip").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedTag = btn.dataset.tag;
+          renderTagChips();
+        });
+      });
     }
 
-    function populateMoodFilter() {
-      filterMoodEl.innerHTML =
-        `<option value="ALL">Semua Mood</option>` +
+    function initFilters() {
+      const mf = document.getElementById("moodFilter");
+      mf.innerHTML = `<option value="ALL">Semua Mood</option>` +
         MOODS.map((m) => `<option value="${m.key}">${m.emoji} ${m.label}</option>`).join("");
     }
 
-    function populateMonthFilter(entries) {
-      const prev = filterMonthEl.value;
-      const months = Array.from(
-        new Set(entries.map((e) => (e.date || "").slice(0, 7)).filter(Boolean))
-      ).sort().reverse();
-
-      filterMonthEl.innerHTML =
-        `<option value="ALL">Semua Bulan</option>` +
+    function syncMonthFilter(entries) {
+      const sel = document.getElementById("monthFilter");
+      const current = sel.value;
+      const months = Array.from(new Set(entries.map((e) => (e.date || "").slice(0, 7)).filter(Boolean))).sort().reverse();
+      sel.innerHTML = `<option value="ALL">Semua Bulan</option>` +
         months.map((ym) => `<option value="${ym}">${ym}</option>`).join("");
-
-      if (months.includes(prev)) {
-        filterMonthEl.value = prev;
-      } else {
-        filterMonthEl.value = "ALL";
-      }
+      sel.value = months.includes(current) ? current : "ALL";
     }
+
+    // Center text plugin for Doughnut
+    const centerTextPlugin = {
+      id: "centerTextPlugin",
+      afterDraw(chart) {
+        if (chart.config.type !== "doughnut") return;
+        const { ctx, chartArea: { left, right, top, bottom } } = chart;
+        const total = chart.config.data.datasets[0].data.reduce((a, b) => a + b, 0);
+        const cx = (left + right) / 2;
+        const cy = (top + bottom) / 2;
+        const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "800 22px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillStyle = isDark ? "#f8f5fc" : "#1e1b24";
+        ctx.fillText(String(total), cx, cy - 8);
+
+        ctx.font = "600 11px 'Plus Jakarta Sans', sans-serif";
+        ctx.fillStyle = isDark ? "#a69eb5" : "#6b6675";
+        ctx.fillText("Catatan", cx, cy + 12);
+        ctx.restore();
+      }
+    };
 
     let distChart = null;
     let trendChart = null;
 
     function renderCharts(entries) {
-      const counts = MOODS.map((m) => entries.filter((e) => e.mood === m.key).length);
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      const textColor = isDark ? "#a69eb5" : "#6b6675";
+      const gridColor = isDark ? "rgba(255,255,255,0.07)" : "rgba(0,0,0,0.05)";
 
+      const counts = MOODS.map((m) => entries.filter((e) => e.mood === m.key).length);
       const distCtx = document.getElementById("distChart").getContext("2d");
       if (distChart) distChart.destroy();
       distChart = new Chart(distCtx, {
@@ -672,47 +987,55 @@
           datasets: [{
             data: counts,
             backgroundColor: MOODS.map((m) => m.color),
-            borderWidth: 2,
-            borderColor: "#ffffff"
+            borderWidth: 3,
+            borderColor: isDark ? "#1e1a26" : "#ffffff",
+            hoverOffset: 4
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          cutout: "66%",
           plugins: {
-            legend: { position: "bottom", labels: { boxWidth: 12, font: { size: 11 } } },
-            title: { display: true, text: "Distribusi Mood", font: { size: 13, weight: "bold" } }
+            legend: {
+              position: "right",
+              labels: { color: textColor, boxWidth: 11, padding: 12, font: { family: "Plus Jakarta Sans", size: 11, weight: "600" } }
+            }
           }
-        }
+        },
+        plugins: [centerTextPlugin]
       });
 
-      const sortedAsc = [...entries].sort((a, b) => a.date.localeCompare(b.date)).slice(-10);
+      const asc = [...entries].sort((a, b) => a.date.localeCompare(b.date)).slice(-10);
       const trendCtx = document.getElementById("trendChart").getContext("2d");
       if (trendChart) trendChart.destroy();
       trendChart = new Chart(trendCtx, {
         type: "line",
         data: {
-          labels: sortedAsc.map((e) => e.date.slice(5)),
+          labels: asc.map((e) => e.date.slice(5)),
           datasets: [{
-            label: "Skor Mood (1–5)",
-            data: sortedAsc.map((e) => getMoodMeta(e.mood).score),
+            label: "Skor Mood",
+            data: asc.map((e) => getMood(e.mood).score),
             borderColor: "#db2777",
             backgroundColor: "rgba(219, 39, 119, 0.14)",
-            tension: 0.3,
+            borderWidth: 2.5,
+            tension: 0.36,
             fill: true,
-            pointRadius: 4,
-            pointBackgroundColor: "#db2777"
+            pointRadius: 4.5,
+            pointBackgroundColor: "#db2777",
+            pointBorderColor: "#ffffff",
+            pointBorderWidth: 1.5
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
           scales: {
-            y: { min: 1, max: 5, ticks: { stepSize: 1 } }
+            x: { grid: { display: false }, ticks: { color: textColor, font: { size: 11 } } },
+            y: { min: 1, max: 5, ticks: { stepSize: 1, color: textColor, font: { size: 11 } }, grid: { color: gridColor } }
           },
           plugins: {
-            legend: { display: false },
-            title: { display: true, text: "Tren Mood (10 Catatan Terakhir)", font: { size: 13, weight: "bold" } }
+            legend: { display: false }
           }
         }
       });
@@ -720,224 +1043,211 @@
 
     function renderKPIs(entries) {
       document.getElementById("kpiTotal").textContent = entries.length;
-
       if (entries.length === 0) {
         document.getElementById("kpiAvg").textContent = "-";
-        document.getElementById("kpiDominant").textContent = "-";
-        document.getElementById("kpiStreak").textContent = "0 hari";
+        document.getElementById("kpiDom").textContent = "-";
+        document.getElementById("kpiDomSub").textContent = "Belum ada data";
+        document.getElementById("kpiStreak").textContent = "0 Hari";
         return;
       }
 
-      const totalScore = entries.reduce((sum, e) => sum + getMoodMeta(e.mood).score, 0);
-      const avg = (totalScore / entries.length).toFixed(1);
-      document.getElementById("kpiAvg").textContent = `${avg} / 5`;
+      const sum = entries.reduce((acc, e) => acc + getMood(e.mood).score, 0);
+      document.getElementById("kpiAvg").textContent = `${(sum / entries.length).toFixed(1)} / 5.0`;
 
-      const tally = {};
-      entries.forEach((e) => {
-        tally[e.mood] = (tally[e.mood] || 0) + 1;
-      });
-      let topKey = MOODS[0].key;
-      let maxCount = 0;
-      for (const [k, v] of Object.entries(tally)) {
-        if (v > maxCount) {
-          maxCount = v;
-          topKey = k;
-        }
+      const map = {};
+      entries.forEach((e) => { map[e.mood] = (map[e.mood] || 0) + 1; });
+      let bestKey = "good";
+      let bestCount = 0;
+      for (const [k, v] of Object.entries(map)) {
+        if (v > bestCount) { bestCount = v; bestKey = k; }
       }
-      const topMeta = getMoodMeta(topKey);
-      document.getElementById("kpiDominant").textContent = `${topMeta.emoji} ${topMeta.label}`;
+      const best = getMood(bestKey);
+      const pct = Math.round((bestCount / entries.length) * 100);
+      document.getElementById("kpiDom").textContent = `${best.emoji} ${best.label}`;
+      document.getElementById("kpiDomSub").textContent = `${pct}% dari total catatan`;
 
-      const uniqueDays = new Set(entries.map((e) => e.date).filter(Boolean));
-      document.getElementById("kpiStreak").textContent = `${uniqueDays.size} hari`;
+      const days = new Set(entries.map((e) => e.date).filter(Boolean)).size;
+      document.getElementById("kpiStreak").textContent = `${days} Hari`;
     }
 
-    function renderEntries(entries) {
-      const query = document.getElementById("searchInput").value.trim().toLowerCase();
-      const moodFilter = filterMoodEl.value;
-      const monthFilter = filterMonthEl.value;
+    function renderList(entries) {
+      const q = document.getElementById("searchBox").value.trim().toLowerCase();
+      const mf = document.getElementById("moodFilter").value;
+      const mon = document.getElementById("monthFilter").value;
 
       const filtered = [...entries]
         .sort((a, b) => b.date.localeCompare(a.date))
-        .filter((item) => {
-          const matchMood = moodFilter === "ALL" || item.mood === moodFilter;
-          const matchMonth = monthFilter === "ALL" || (item.date || "").startsWith(monthFilter);
-          const matchQuery =
-            !query ||
-            item.title.toLowerCase().includes(query) ||
-            item.content.toLowerCase().includes(query);
-          return matchMood && matchMonth && matchQuery;
+        .filter((e) => {
+          const okMood = mf === "ALL" || e.mood === mf;
+          const okMon = mon === "ALL" || (e.date || "").startsWith(mon);
+          const okQ = !q || e.title.toLowerCase().includes(q) || e.content.toLowerCase().includes(q) || (e.tag || "").toLowerCase().includes(q);
+          return okMood && okMon && okQ;
         });
 
-      const listEl = document.getElementById("entryList");
+      const box = document.getElementById("entriesList");
       if (filtered.length === 0) {
-        listEl.innerHTML = `
-          <div class="empty-state">
-            Belum ada catatan yang sesuai dengan filter. Coba tulis jurnal baru di panel kiri!
-          </div>
-        `;
+        box.innerHTML = `<div class="empty-box">🌷 Belum ada catatan yang sesuai. Mulai tulis jurnal pertamamu di panel kiri atau klik <b>Isi Data Contoh</b> di atas!</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map((item) => {
-        const meta = getMoodMeta(item.mood);
+      box.innerHTML = filtered.map((e) => {
+        const m = getMood(e.mood);
+        const tagHtml = e.tag ? `<span class="act-tag">#${esc(e.tag)}</span>` : "";
         return `
-          <article class="entry-item" style="border-left-color: ${meta.color};">
-            <div class="entry-header">
-              <div class="entry-meta">
-                <span class="badge">${meta.emoji} ${meta.label} (${meta.score}/5)</span>
-                <span class="entry-date">📅 ${escapeHtml(item.date)}</span>
+          <article class="journal-card" style="border-left-color: ${m.color};">
+            <div class="j-top">
+              <div class="j-badges">
+                <span class="mood-tag">${m.emoji} ${m.label} · ${m.score}/5</span>
+                ${tagHtml}
+                <span class="j-date">📅 ${esc(formatPrettyDate(e.date))}</span>
               </div>
-              <div class="entry-actions">
-                <button type="button" class="btn-edit" onclick="startEdit('${item.id}')">Edit</button>
-                <button type="button" class="btn-danger" onclick="deleteEntry('${item.id}')">Hapus</button>
+              <div class="j-actions">
+                <button type="button" class="btn-sm-edit" onclick="editItem('${e.id}')">Edit</button>
+                <button type="button" class="btn-sm-del" onclick="removeItem('${e.id}')">Hapus</button>
               </div>
             </div>
-            <h3 class="entry-title">${escapeHtml(item.title)}</h3>
-            <p class="entry-body">${escapeHtml(item.content)}</p>
+            <h3 class="j-title">${esc(e.title)}</h3>
+            <p class="j-body">${esc(e.content)}</p>
           </article>
         `;
       }).join("");
     }
 
-    function refreshAll() {
-      const entries = loadEntries();
-      populateMonthFilter(entries);
-      renderKPIs(entries);
-      renderCharts(entries);
-      renderEntries(entries);
+    function refresh() {
+      const data = loadData();
+      syncMonthFilter(data);
+      renderKPIs(data);
+      renderCharts(data);
+      renderList(data);
     }
-
-    const formEl = document.getElementById("journalForm");
-    const editIdEl = document.getElementById("editId");
-    const formTitleEl = document.getElementById("formTitle");
-    const btnSubmitEl = document.getElementById("btnSubmit");
-    const btnCancelEditEl = document.getElementById("btnCancelEdit");
 
     function resetForm() {
-      editIdEl.value = "";
-      formTitleEl.textContent = "Tulis Jurnal Baru";
-      btnSubmitEl.textContent = "Simpan Jurnal";
-      btnCancelEditEl.style.display = "none";
-      entryDateEl.value = toLocalDateInputValue(new Date());
+      document.getElementById("editId").value = "";
+      document.getElementById("formHeading").textContent = "Tulis Jurnal Baru";
+      document.getElementById("btnSave").textContent = "🌷 Simpan Refleksi";
+      document.getElementById("btnCancel").style.display = "none";
+      document.getElementById("entryDate").value = formatDateInput(new Date());
       document.getElementById("entryTitle").value = "";
-      document.getElementById("entryContent").value = "";
-      renderMoodPicker("good");
+      document.getElementById("entryBody").value = "";
+      selectedMood = "good";
+      selectedTag = "Kuliah";
+      renderMoodGrid();
+      renderTagChips();
     }
 
-    window.startEdit = function (id) {
-      const entries = loadEntries();
-      const target = entries.find((e) => e.id === id);
+    window.editItem = function (id) {
+      const target = loadData().find((x) => x.id === id);
       if (!target) return;
-
-      editIdEl.value = target.id;
-      formTitleEl.textContent = "Edit Jurnal";
-      btnSubmitEl.textContent = "Update Jurnal";
-      btnCancelEditEl.style.display = "inline-flex";
-
-      entryDateEl.value = target.date;
+      document.getElementById("editId").value = target.id;
+      document.getElementById("formHeading").textContent = "Edit Catatan Jurnal";
+      document.getElementById("btnSave").textContent = "Update Catatan";
+      document.getElementById("btnCancel").style.display = "inline-flex";
+      document.getElementById("entryDate").value = target.date;
       document.getElementById("entryTitle").value = target.title;
-      document.getElementById("entryContent").value = target.content;
-      renderMoodPicker(target.mood);
+      document.getElementById("entryBody").value = target.content;
+      selectedMood = target.mood || "good";
+      selectedTag = target.tag || "Kuliah";
+      renderMoodGrid();
+      renderTagChips();
       window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    window.deleteEntry = function (id) {
-      const entries = loadEntries().filter((e) => e.id !== id);
-      saveEntries(entries);
-      if (editIdEl.value === id) resetForm();
-      refreshAll();
-      showToast("Catatan dihapus.");
+    window.removeItem = function (id) {
+      const next = loadData().filter((x) => x.id !== id);
+      saveData(next);
+      if (document.getElementById("editId").value === id) resetForm();
+      refresh();
+      notify("Catatan berhasil dihapus.");
     };
 
-    btnCancelEditEl.addEventListener("click", resetForm);
+    document.getElementById("btnCancel").addEventListener("click", resetForm);
 
-    formEl.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const date = entryDateEl.value;
-      const mood = getSelectedMoodKey();
+    document.getElementById("entryForm").addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const date = document.getElementById("entryDate").value;
       const title = document.getElementById("entryTitle").value.trim();
-      const content = document.getElementById("entryContent").value.trim();
-
+      const content = document.getElementById("entryBody").value.trim();
       if (!date || !title || !content) return;
 
-      const entries = loadEntries();
-      const existingId = editIdEl.value;
+      const list = loadData();
+      const editId = document.getElementById("editId").value;
 
-      if (existingId) {
-        const idx = entries.findIndex((item) => item.id === existingId);
+      if (editId) {
+        const idx = list.findIndex((x) => x.id === editId);
         if (idx !== -1) {
-          entries[idx] = { ...entries[idx], date, mood, title, content };
-          showToast("Jurnal berhasil diperbarui!");
+          list[idx] = { ...list[idx], date, mood: selectedMood, tag: selectedTag, title, content };
+          notify("Catatan berhasil diperbarui!");
         }
       } else {
-        entries.push({
-          id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+        list.push({
+          id: `${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
           date,
-          mood,
+          mood: selectedMood,
+          tag: selectedTag,
           title,
           content
         });
-        showToast("Jurnal baru tersimpan!");
+        notify("Refleksi baru tersimpan!");
       }
 
-      saveEntries(entries);
+      saveData(list);
       resetForm();
-      refreshAll();
+      refresh();
     });
 
-    document.getElementById("searchInput").addEventListener("input", () => renderEntries(loadEntries()));
-    filterMoodEl.addEventListener("change", () => renderEntries(loadEntries()));
-    filterMonthEl.addEventListener("change", () => renderEntries(loadEntries()));
+    document.getElementById("searchBox").addEventListener("input", () => renderList(loadData()));
+    document.getElementById("moodFilter").addEventListener("change", () => renderList(loadData()));
+    document.getElementById("monthFilter").addEventListener("change", () => renderList(loadData()));
 
-    document.getElementById("btnSeedSample").addEventListener("click", () => {
-      const current = loadEntries();
-      const existingIds = new Set(current.map((c) => c.id));
+    document.getElementById("btnSeed").addEventListener("click", () => {
+      const current = loadData();
+      const ids = new Set(current.map((c) => c.id));
       const merged = [...current];
-      SAMPLE_ENTRIES.forEach((s) => {
-        if (!existingIds.has(s.id)) merged.push(s);
-      });
-      saveEntries(merged);
-      refreshAll();
-      showToast("Data contoh ditambahkan!");
+      SAMPLE_DATA.forEach((s) => { if (!ids.has(s.id)) merged.push(s); });
+      saveData(merged);
+      refresh();
+      notify("Data contoh berhasil dimuat!");
     });
 
-    document.getElementById("btnExportJson").addEventListener("click", () => {
-      const dataStr = JSON.stringify(loadEntries(), null, 2);
-      const blob = new Blob([dataStr], { type: "application/json" });
+    document.getElementById("btnExport").addEventListener("click", () => {
+      const blob = new Blob([JSON.stringify(loadData(), null, 2)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `lily-track-backup-${toLocalDateInputValue(new Date())}.json`;
+      a.download = `lily-track-backup-${formatDateInput(new Date())}.json`;
       a.click();
       URL.revokeObjectURL(url);
-      showToast("Backup JSON berhasil diunduh.");
+      notify("Backup JSON berhasil diunduh.");
     });
 
-    document.getElementById("importJsonInput").addEventListener("change", (e) => {
-      const file = e.target.files?.[0];
+    document.getElementById("importFile").addEventListener("change", (ev) => {
+      const file = ev.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
       reader.onload = () => {
         try {
-          const imported = JSON.parse(String(reader.result));
-          if (!Array.isArray(imported)) throw new Error("Format tidak valid");
-          const valid = imported.filter(
-            (x) => x && typeof x.date === "string" && typeof x.title === "string" && typeof x.content === "string"
-          );
-          saveEntries(valid);
-          refreshAll();
-          showToast(`Berhasil mengimpor ${valid.length} catatan.`);
+          const parsed = JSON.parse(String(reader.result));
+          if (!Array.isArray(parsed)) throw new Error();
+          const valid = parsed.filter((x) => x && typeof x.date === "string" && typeof x.title === "string" && typeof x.content === "string");
+          saveData(valid);
+          refresh();
+          notify(`Berhasil mengimpor ${valid.length} catatan.`);
         } catch {
-          showToast("Gagal impor: pastikan file JSON valid.");
+          notify("File JSON tidak valid.");
         }
-        e.target.value = "";
+        ev.target.value = "";
       };
       reader.readAsText(file);
     });
 
-    renderMoodPicker("good");
-    populateMoodFilter();
-    refreshAll();
+    // Boot
+    document.getElementById("entryDate").value = formatDateInput(new Date());
+    renderMoodGrid();
+    renderTagChips();
+    initFilters();
+    const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+    applyTheme(savedTheme);
+    refresh();
   </script>
 </body>
 </html>
